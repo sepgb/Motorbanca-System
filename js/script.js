@@ -376,36 +376,6 @@ setTimeout(function () { document.body.classList.remove('enter'); }, 900);
 })();
 
 (function () {
-  var m = document.getElementById('edit-mdl'); if (!m) return;
-  var f = document.getElementById('edit-form'), err = document.getElementById('edit-err'), sub = document.getElementById('edit-sub'), busy = false;
-  function close() { m.classList.remove('open'); }
-  function el(n) { return f.elements[n]; }
-  document.addEventListener('dblclick', function (e) {
-    var r = e.target.closest ? e.target.closest('.mb-row') : null; if (!r) return;
-    if (window.getSelection) window.getSelection().removeAllRanges();
-    el('mid').value = r.dataset.id; el('name').value = r.dataset.name; el('owner').value = r.dataset.owner;
-    el('address').value = r.dataset.address || ''; el('contact').value = r.dataset.contact || '';
-    el('capacity').value = r.dataset.cap; el('cluster').value = r.dataset.cluster;
-    var locked = r.dataset.status !== 'Not Queued';
-    el('cluster').disabled = locked;
-    sub.textContent = locked ? 'The cluster cannot be changed while this boat is on the queue.' : 'Update the details of this motorbanca.';
-    err.hidden = true; busy = false;
-    void m.offsetWidth; m.classList.add('open'); el('name').focus();
-  });
-  m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('x') || e.target.classList.contains('no')) close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  f.addEventListener('submit', function (e) {
-    e.preventDefault(); if (busy) return; busy = true;
-    var d = new FormData(f);
-    if (el('cluster').disabled) d.set('cluster', el('cluster').value);
-    fetch(f.dataset.url, { method: 'POST', body: d, credentials: 'same-origin' })
-      .then(function (x) { return x.json(); })
-      .then(function (j) { if (j.ok) location.reload(); else { err.textContent = j.error || 'Could not save.'; err.hidden = false; busy = false; } })
-      .catch(function () { err.textContent = 'Could not save. Check your connection.'; err.hidden = false; busy = false; });
-  });
-})();
-
-(function () {
   var tip, tx, timer = null, shown = false, ax = 0, ay = 0, lx = 0, ly = 0, lr = null, lt = null;
   function build() {
     tip = document.createElement('div');
@@ -432,7 +402,7 @@ setTimeout(function () { document.body.classList.remove('enter'); }, 900);
     shown = true; ax = lx; ay = ly;
   }
   document.addEventListener('mousemove', function (e) {
-    var r = e.target.closest ? e.target.closest('.mb-row,.th-row[data-hint]') : null;
+    var r = e.target.closest ? e.target.closest('.th-row[data-hint]') : null;
     if (!r) { hide(); lr = null; return; }
     if (shown && Math.abs(e.clientX - ax) < 6 && Math.abs(e.clientY - ay) < 6) return;
     hide();
