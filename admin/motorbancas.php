@@ -70,6 +70,7 @@ $P = [
     'slash' => '<path d="M4 4l16 16"/>',
     'edit' => '<path d="M4 20l4-1 11-11a2 2 0 00-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/>',
     'x' => '<path d="M6 6l12 12M18 6L6 18"/>',
+    'plus' => '<path d="M12 5v14M5 12h14"/>',
 ];
 $copyBtn = fn($v, $label) => '<button type="button" class="rg-ib rg-cp" data-v="' . e($v) . '" aria-label="' . $label . '">' . $ico($P['copy'], 'i-c') . $ico($P['check'], 'i-ok') . '</button>';
 $eyeBtn = '<button type="button" class="rg-ib rg-eye" aria-pressed="false" aria-label="Show password">' . $ico($P['eye'], 'i-eye') . $ico($P['eye'] . $P['slash'], 'i-eyeoff') . '</button>';
@@ -91,7 +92,7 @@ page_head('Register', 'admin');
             <option value="">All clusters</option>
             <?php foreach ($clusters as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?>
         </select>
-        <button type="button" class="rg-pri rg-open">Register motorbanca</button>
+        <button type="button" class="rg-pri rg-open"><?= $ico($P['plus']) ?>Register motorbanca</button>
     </div>
     <?php if (!$list): ?>
         <div class="rg-empty">
