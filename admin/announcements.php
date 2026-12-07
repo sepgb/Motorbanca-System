@@ -53,21 +53,19 @@ $rows = ann_all();
 $all = isset($_GET['all']);
 $more = count($rows) > 4;
 $shown = $all ? $rows : array_slice($rows, 0, 4);
-$cur = ann_auto_kind($_POST['title'] ?? '', $_POST['body'] ?? '', $auto);
 ?>
 <h1>Announcements</h1>
 <?php if ($err): ?><div class="alert bad"><?= e($err) ?></div><?php endif; ?>
 <div class="ax ax-grid">
     <form method="post" id="annf" class="ax-sheet">
         <input type="hidden" name="act" id="a-act" value="">
-        <span class="ax-pn ax-k-<?= $cur ?>" id="a-pn" role="img" aria-label="Detected type: <?= e(ANN_KINDS[$cur]) ?>"></span>
         <div class="ax-qs">
             <span>Quick start</span>
             <div class="ax-chips">
                 <?php foreach ($tpl as $i => $t): ?><button type="button" data-i="<?= $i ?>"><?= e($t[0]) ?></button><?php endforeach; ?>
             </div>
         </div>
-        <div class="ax-note" id="a-actn" hidden><i>!</i><span></span></div>
+        <div class="ax-note ax-k-danger" id="a-actn" hidden><span></span></div>
         <label for="a-title">Title</label>
         <input class="ax-title" name="title" id="a-title" maxlength="120" required placeholder="Short and specific" autocomplete="off" value="<?= e($_POST['title'] ?? '') ?>">
         <label for="a-body">Context</label>
@@ -80,15 +78,15 @@ $cur = ann_auto_kind($_POST['title'] ?? '', $_POST['body'] ?? '', $auto);
     <section class="ax-side">
         <h2 class="ax-h">Recents</h2>
         <?php if (!$rows): ?>
-            <p class="ax-none">Nothing has been announced yet.</p>
+            <p class="ax-none">Nothing has been announced yet</p>
         <?php endif; ?>
         <?php foreach ($shown as $a):
             $k = isset(ANN_KINDS[$a['kind']]) ? $a['kind'] : 'info';
-            $ts = strtotime($a['created_at']); ?>
+            $ts = strtotime($a['created_at']);
+            $mo = date('M j', $ts) . (date('Y', $ts) !== date('Y') ? date(', Y', $ts) : ''); ?>
             <article class="ax-e">
-                <span class="ax-pn ax-k-<?= $k ?>" role="img" aria-label="<?= e(ANN_KINDS[$k]) ?>"></span>
                 <div class="ax-eb">
-                    <div class="ax-em"><b><?= e(ANN_KINDS[$k]) ?></b><time><?= date('M j, Y', $ts) ?> &middot; <?= date('g:i A', $ts) ?></time></div>
+                    <div class="ax-em"><span class="ax-pn ax-k-<?= $k ?>" role="img" aria-label="<?= e(ANN_KINDS[$k]) ?>"></span><b><?= e(ANN_KINDS[$k]) ?></b><time><?= e($mo) ?> &middot; <?= date('g:i A', $ts) ?></time></div>
                     <h4><?= e($a['title']) ?></h4>
                     <p><?= e($a['body']) ?></p>
                 </div>
@@ -105,34 +103,12 @@ $cur = ann_auto_kind($_POST['title'] ?? '', $_POST['body'] ?? '', $auto);
 <script>
     (function() {
         var T = <?= json_encode($tpl, JSON_UNESCAPED_UNICODE) ?>,
-            A = <?= json_encode($auto) ?>,
-            L = <?= json_encode(ANN_KINDS) ?>,
             ti = document.getElementById('a-title'),
             bo = document.getElementById('a-body'),
             cnt = document.getElementById('a-cnt'),
-            note = document.getElementById('a-actn'),
-            pn = document.getElementById('a-pn');
-
-        function detect() {
-            var pass = [
-                [ti.value, ['ok', 'danger', 'warn']],
-                [bo.value, ['danger', 'warn', 'ok']]
-            ];
-            for (var p = 0; p < pass.length; p++) {
-                var text = pass[p][0].toLowerCase();
-                for (var o = 0; o < pass[p][1].length; o++) {
-                    var k = pass[p][1][o];
-                    for (var w = 0; w < A[k].length; w++)
-                        if (text.indexOf(A[k][w]) !== -1) return k
-                }
-            }
-            return 'info'
-        }
+            note = document.getElementById('a-actn');
 
         function sync() {
-            var k = detect();
-            pn.className = 'ax-pn ax-k-' + k;
-            pn.setAttribute('aria-label', 'Detected type: ' + L[k]);
             cnt.textContent = bo.value.length + ' / 2000'
         }
         var chips = [].slice.call(document.querySelectorAll('.ax-chips button'));
@@ -145,6 +121,7 @@ $cur = ann_auto_kind($_POST['title'] ?? '', $_POST['body'] ?? '', $auto);
                     a = t[4] || '';
                 document.getElementById('a-act').value = a;
                 note.hidden = !a;
+                note.className = 'ax-note ax-k-' + (a === 'suspend' ? 'danger' : 'ok');
                 note.lastChild.textContent = a === 'suspend' ? 'Posting this will cancel the boats waiting for their next trip and block all new trips until a Resumption of travel notice is posted. The boat on queue is not departed automatically: you must depart and check it (PDIC) right away.' : (a === 'resume' ? 'Posting this lets operators start new trips again.' : '');
                 ti.value = t[2];
                 bo.value = t[3];
