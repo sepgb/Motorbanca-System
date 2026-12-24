@@ -129,6 +129,7 @@ page_head('Trip History', 'admin');
             }
             place();
             window.addEventListener('resize', place);
+            window.addEventListener('load', place);
         })();
     </script>
     <script>
