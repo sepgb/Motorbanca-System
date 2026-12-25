@@ -111,8 +111,12 @@ page_head('Fares', 'public');
             head = document.querySelector('.main>h1');
 
         function place() {
-            var h = atop && /^(sticky|fixed)$/.test(getComputedStyle(atop).position) ? Math.round(atop.getBoundingClientRect().bottom) : 0;
-            document.documentElement.style.setProperty('--fr-top', h + 'px')
+            var mobile = window.matchMedia('(max-width: 999px)').matches,
+                h = atop && /^(sticky|fixed)$/.test(getComputedStyle(atop).position) ? Math.round(atop.getBoundingClientRect().bottom) : 0,
+                off = 0;
+            if (mobile && head) off = Math.round((head.parentNode.offsetTop || 0) + (parseFloat(getComputedStyle(head.parentNode).paddingTop) || 0));
+            document.documentElement.style.setProperty('--fr-stick', (mobile ? off : h) + 'px');
+            document.documentElement.style.setProperty('--fr-up', (mobile ? -off : 0) + 'px')
         }
 
         function scrolled() {
