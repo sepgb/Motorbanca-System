@@ -107,11 +107,17 @@ page_head('Fares', 'public');
             counts = {},
             cur = null,
             from = null,
-            atop = document.querySelector('.atop');
+            atop = document.querySelector('.atop'),
+            head = document.querySelector('.main>h1');
 
         function place() {
             var h = atop && /^(sticky|fixed)$/.test(getComputedStyle(atop).position) ? Math.round(atop.getBoundingClientRect().bottom) : 0;
-            document.documentElement.style.setProperty('--fr-top', h + 'px')
+            document.documentElement.style.setProperty('--fr-top', h + 'px');
+            document.documentElement.style.setProperty('--fr-h', (head ? head.offsetHeight : 0) + 'px')
+        }
+
+        function scrolled() {
+            r.classList.toggle('stuck', window.scrollY > 6)
         }
 
         function money(c) {
@@ -230,6 +236,10 @@ page_head('Fares', 'public');
         place();
         window.addEventListener('resize', place);
         window.addEventListener('load', place);
+        window.addEventListener('scroll', scrolled, {
+            passive: true
+        });
+        scrolled();
         try {
             var s = localStorage.getItem('faresKind');
             if (s) pick(s)

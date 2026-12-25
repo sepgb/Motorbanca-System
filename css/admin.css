@@ -2762,14 +2762,28 @@ body.r-public .main>.lead {
     margin-top: 8px;
 }
 
-.fr-bar {
+body.r-public .main>h1:has(+ .fr) {
     position: sticky;
     top: var(--fr-top, 0px);
+    z-index: 6;
+    margin-bottom: 0 !important;
+    padding: 10px 0 4px;
+    background: #faf7f4;
+}
+
+.fr-bar {
+    position: sticky;
+    top: calc(var(--fr-top, 0px) + var(--fr-h, 0px));
     z-index: 5;
     display: grid;
     gap: 12px;
     padding: 12px 0 14px;
     background: #faf7f4;
+    transition: box-shadow .2s ease;
+}
+
+.fr.stuck .fr-bar {
+    box-shadow: 0 14px 16px -14px #1f1b1440;
 }
 
 .fr-seg {
@@ -3177,6 +3191,7 @@ body.r-public .main>.lead {
 
 @media (prefers-reduced-motion: reduce) {
 
+    .fr-bar,
     .fr-seg::before,
     .fr .fr-seg button,
     .fr-p b,
