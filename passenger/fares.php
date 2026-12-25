@@ -112,12 +112,11 @@ page_head('Fares', 'public');
 
         function place() {
             var h = atop && /^(sticky|fixed)$/.test(getComputedStyle(atop).position) ? Math.round(atop.getBoundingClientRect().bottom) : 0;
-            document.documentElement.style.setProperty('--fr-top', h + 'px');
-            document.documentElement.style.setProperty('--fr-h', (head ? head.offsetHeight : 0) + 'px')
+            document.documentElement.style.setProperty('--fr-top', h + 'px')
         }
 
         function scrolled() {
-            r.classList.toggle('stuck', window.scrollY > 6)
+            if (head) head.classList.toggle('stuck', window.scrollY > 6)
         }
 
         function money(c) {

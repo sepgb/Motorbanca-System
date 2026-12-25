@@ -2769,21 +2769,17 @@ body.r-public .main>h1:has(+ .fr) {
     margin-bottom: 0 !important;
     padding: 10px 0 4px;
     background: #faf7f4;
-}
-
-.fr-bar {
-    position: sticky;
-    top: calc(var(--fr-top, 0px) + var(--fr-h, 0px));
-    z-index: 5;
-    display: grid;
-    gap: 12px;
-    padding: 12px 0 14px;
-    background: #faf7f4;
     transition: box-shadow .2s ease;
 }
 
-.fr.stuck .fr-bar {
+body.r-public .main>h1:has(+ .fr).stuck {
     box-shadow: 0 14px 16px -14px #1f1b1440;
+}
+
+.fr-bar {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0 14px;
 }
 
 .fr-seg {
@@ -3191,7 +3187,7 @@ body.r-public .main>h1:has(+ .fr) {
 
 @media (prefers-reduced-motion: reduce) {
 
-    .fr-bar,
+    body.r-public .main>h1:has(+ .fr),
     .fr-seg::before,
     .fr .fr-seg button,
     .fr-p b,
