@@ -106,22 +106,7 @@ page_head('Fares', 'public');
             kinds = ['reg', 'dis', 'kid'],
             counts = {},
             cur = null,
-            from = null,
-            atop = document.querySelector('.atop'),
-            head = document.querySelector('.main>h1');
-
-        function place() {
-            var mobile = window.matchMedia('(max-width: 999px)').matches,
-                h = atop && /^(sticky|fixed)$/.test(getComputedStyle(atop).position) ? Math.round(atop.getBoundingClientRect().bottom) : 0,
-                off = 0;
-            if (mobile && head) off = Math.round((head.parentNode.offsetTop || 0) + (parseFloat(getComputedStyle(head.parentNode).paddingTop) || 0));
-            document.documentElement.style.setProperty('--fr-stick', (mobile ? off : h) + 'px');
-            document.documentElement.style.setProperty('--fr-up', (mobile ? -off : 0) + 'px')
-        }
-
-        function scrolled() {
-            if (head) head.classList.toggle('stuck', window.scrollY > 6)
-        }
+            from = null;
 
         function money(c) {
             return '\u20B1' + (c / 100).toLocaleString('en-US', {
@@ -236,13 +221,6 @@ page_head('Fares', 'public');
                 a.focus()
             }
         });
-        place();
-        window.addEventListener('resize', place);
-        window.addEventListener('load', place);
-        window.addEventListener('scroll', scrolled, {
-            passive: true
-        });
-        scrolled();
         try {
             var s = localStorage.getItem('faresKind');
             if (s) pick(s)

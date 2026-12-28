@@ -19,6 +19,14 @@ body.r-admin {
     color: var(--tx);
 }
 
+body.r-public {
+    --bg: #fefdfc;
+}
+
+body.r-public .atop {
+    background: rgba(254, 253, 252, .85);
+}
+
 ::selection {
     background: #ffd9bf;
 }
@@ -2759,48 +2767,18 @@ body.r-public .main>.lead {
 
 .fr {
     max-width: 640px;
-    margin-top: 8px;
-}
-
-body.r-public .main>h1:has(+ .fr) {
-    position: sticky;
-    top: var(--fr-stick, 0px);
-    z-index: 6;
-    margin-bottom: 0 !important;
-    padding: 14px 0;
-}
-
-body.r-public .main>h1:has(+ .fr)::before {
-    content: "";
-    position: absolute;
-    top: var(--fr-up, 0px);
-    bottom: 0;
-    left: 50%;
-    z-index: -1;
-    width: 100vw;
-    background: #faf7f4;
-    transform: translateX(-50%);
-    transition: box-shadow .2s ease;
-}
-
-body.r-public .main>h1:has(+ .fr).stuck::before {
-    box-shadow: 0 10px 14px -12px #1f1b1426;
-}
-
-body.r-public:has(.fr) {
-    overflow-x: clip;
 }
 
 .fr-bar {
     display: grid;
     gap: 12px;
-    padding: 14px 0;
+    padding: 0 0 14px;
 }
 
 .fr-seg {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
     padding: 4px;
     background: #efe8e1;
     border-radius: 999px;
@@ -2812,7 +2790,7 @@ body.r-public:has(.fr) {
     top: 4px;
     bottom: 4px;
     left: 4px;
-    width: calc((100% - 8px) / 3);
+    width: calc((100% - 8px) / var(--n, 3));
     background: #fff;
     border-radius: 999px;
     box-shadow: 0 1px 2px #1f1b1414, 0 3px 10px #1f1b140d;
@@ -3202,7 +3180,6 @@ body.r-public:has(.fr) {
 
 @media (prefers-reduced-motion: reduce) {
 
-    body.r-public .main>h1:has(+ .fr)::before,
     .fr-seg::before,
     .fr .fr-seg button,
     .fr-p b,
@@ -3215,6 +3192,245 @@ body.r-public:has(.fr) {
     .fs-f b.pop {
         animation: none;
     }
+}
+
+.nf-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 40px;
+}
+
+.nf .nf-dots {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #1f1b1418;
+    border-radius: 50%;
+    box-shadow: none;
+    color: #3b3430;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nf .nf-dots:active {
+    background: #1f1b1408;
+}
+
+.nf .nf-dots:focus-visible {
+    outline: 2px solid #f26b1d;
+    outline-offset: 2px;
+}
+
+.nf-dots svg {
+    width: 20px;
+    height: 20px;
+}
+
+.nf-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
+    min-width: 190px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #1f1b1418;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px #1f1b1424;
+    transform-origin: top right;
+    animation: nfpop .14s ease-out;
+}
+
+.nf-menu[hidden] {
+    display: none;
+}
+
+.nf .nf-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding: 12px 14px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+    font: 500 .95rem/1.2 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    text-align: left;
+    color: #3b3430;
+    cursor: pointer;
+}
+
+.nf .nf-opt:hover {
+    background: #1f1b1408;
+}
+
+.nf .nf-opt.on {
+    font-weight: 600;
+    color: #1f1a17;
+}
+
+.nf-opt svg {
+    width: 18px;
+    height: 18px;
+    color: #f26b1d;
+    opacity: 0;
+}
+
+.nf-opt.on svg {
+    opacity: 1;
+}
+
+@keyframes nfpop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nf-menu {
+        animation: none;
+    }
+}
+
+.nf-g {
+    margin-top: 8px;
+}
+
+.nf-sec {
+    margin: 16px 0 0;
+    font: 600 .85rem/1.2 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    color: #7b7266;
+}
+
+.nf-list {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nf-i {
+    border-bottom: 1px solid #1f1b1418;
+}
+
+.nf .nf-hit {
+    display: grid;
+    gap: 6px;
+    box-sizing: border-box;
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+    padding: 18px 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: none;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .12s;
+}
+
+.nf .nf-hit:active {
+    background: #1f1b1408;
+}
+
+.nf .nf-hit:focus-visible {
+    outline: 2px solid #f26b1d;
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .nf .nf-hit:hover {
+        background: #1f1b1408;
+    }
+}
+
+.nf-m {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 .82rem/1.2 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    color: #7b7266;
+}
+
+.nf-m time {
+    font-variant-numeric: tabular-nums;
+}
+
+.nf-new {
+    display: none;
+    margin-left: auto;
+    padding: 2px 9px;
+    background: #fff0e5;
+    border-radius: 999px;
+    font: 600 .72rem/1.5 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    font-style: normal;
+    color: #b4470a;
+}
+
+.nf-i.unread .nf-new {
+    display: inline-block;
+}
+
+.nf-t {
+    font: 600 1.15rem/1.3 "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+    color: #3b3430;
+}
+
+.nf-i.unread .nf-t {
+    color: #1f1a17;
+}
+
+.nf-x {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font: 400 .92rem/1.5 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    white-space: pre-line;
+    color: #7b7266;
+}
+
+.nf-body {
+    margin: 18px 0 8px;
+    font: 400 1rem/1.65 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    white-space: pre-line;
+    color: #3b3430;
+}
+
+.nf-empty {
+    margin: 40px 0;
+    font: 500 .95rem/1.5 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    text-align: center;
+    color: #7b7266;
+}
+
+.nf-more {
+    margin: 24px 0 8px;
+    font: 600 .92rem/1.4 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    text-align: center;
+}
+
+.nf-more a {
+    color: #b4470a;
+    text-decoration: none;
 }
 
 .trk-card select {
