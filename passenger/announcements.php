@@ -12,6 +12,16 @@ try {
     $today = date('Y-m-d');
 }
 $yest = date('Y-m-d', strtotime($today . ' -1 day'));
+$now = time();
+function nf_ago($s)
+{
+    $m = intdiv(max(0, $s), 60);
+    if ($m < 60) return max(1, $m) . ' mins ago';
+    $h = intdiv($m, 60);
+    if ($h < 24) return $h . 'h ago';
+    $d = intdiv($h, 24);
+    return $d < 7 ? $d . 'd ago' : intdiv($d, 7) . 'w ago';
+}
 $grp = ['Today' => [], 'Yesterday' => [], 'Earlier' => []];
 foreach ($shown as $a) {
     $d = substr($a['created_at'], 0, 10);
@@ -24,22 +34,12 @@ page_head('Notifications', 'public');
 <?php if (!$rows): ?>
     <p class="nf-empty">No notifications yet</p>
 <?php else: ?>
-    <div class="fr nf" id="nf">
-        <div class="nf-bar">
-            <button type="button" class="nf-dots" id="nf-dots" aria-label="Filter notifications" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <circle cx="5" cy="12" r="1.9" />
-                    <circle cx="12" cy="12" r="1.9" />
-                    <circle cx="19" cy="12" r="1.9" />
-                </svg></button>
+    <div class="fr nf" id="nf" data-now="<?= $now ?>">
+            <button type="button" class="nf-dots" id="nf-dots" aria-label="Filter notifications" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
             <div class="nf-menu" id="nf-menu" role="menu" hidden>
-                <button type="button" class="nf-opt on" role="menuitemradio" aria-checked="true" data-m="all"><span>All</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                    </svg></button>
-                <button type="button" class="nf-opt" role="menuitemradio" aria-checked="false" data-m="unread"><span>Unread<span id="nf-cnt"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                    </svg></button>
+                <button type="button" class="nf-opt on" role="menuitemradio" aria-checked="true" data-m="all"><span>All</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+                <button type="button" class="nf-opt" role="menuitemradio" aria-checked="false" data-m="unread"><span>Unread<span id="nf-cnt"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
             </div>
-        </div>
         <?php foreach ($grp as $label => $list): if (!$list) continue; ?>
             <section class="nf-g">
                 <h2 class="nf-sec"><?= $label ?></h2>
@@ -47,12 +47,10 @@ page_head('Notifications', 'public');
                     <?php foreach ($list as $a):
                         $k = isset(ANN_KINDS[$a['kind']]) ? $a['kind'] : 'info';
                         $ts = strtotime($a['created_at']);
-                        $time = $label === 'Earlier' ? date('M j', $ts) . ' · ' . date('g:i A', $ts) : date('g:i A', $ts);
                     ?>
-                        <li class="nf-i unread" data-id="<?= (int)$a['id'] ?>" data-k="<?= e(ANN_KINDS[$k]) ?>" data-w="<?= e(date('M j, Y \a\t g:i A', $ts)) ?>" data-t="<?= e($a['title']) ?>">
+                        <li class="nf-i unread" data-id="<?= (int)$a['id'] ?>" data-k="<?= e(ANN_KINDS[$k]) ?>" data-ts="<?= $ts ?>" data-t="<?= e($a['title']) ?>">
                             <button type="button" class="nf-hit">
-                                <span class="nf-m"><time><?= e($time) ?></time><em class="nf-new">New</em></span>
-                                <b class="nf-t"><?= e($a['title']) ?></b>
+                                <span class="nf-tl"><b class="nf-t"><?= e($a['title']) ?></b><time class="nf-ago"><?= nf_ago($now - $ts) ?></time><em class="nf-new">New</em></span>
                                 <span class="nf-x"><?= e($a['body']) ?></span>
                             </button>
                         </li>
@@ -95,6 +93,7 @@ page_head('Notifications', 'public');
                 fs = document.getElementById('fs'),
                 box = fs.querySelector('.fs-box'),
                 mode = 'all',
+                skew = parseInt(r.getAttribute('data-now'), 10) * 1000 - Date.now(),
                 from = null;
             try {
                 R = JSON.parse(localStorage.getItem(K)) || []
@@ -118,6 +117,22 @@ page_head('Notifications', 'public');
                 none.hidden = seen > 0
             }
 
+            function ago(s) {
+                var m = Math.floor(Math.max(0, s) / 60);
+                if (m < 60) return Math.max(1, m) + ' mins ago';
+                var h = Math.floor(m / 60);
+                if (h < 24) return h + 'h ago';
+                var d = Math.floor(h / 24);
+                return d < 7 ? d + 'd ago' : Math.floor(d / 7) + 'w ago'
+            }
+
+            function tick() {
+                var now = (Date.now() + skew) / 1000;
+                items.forEach(function(it) {
+                    it.querySelector('.nf-ago').textContent = ago(now - parseInt(it.getAttribute('data-ts'), 10))
+                })
+            }
+
             function shut() {
                 menu.hidden = true;
                 dots.setAttribute('aria-expanded', 'false')
@@ -138,7 +153,7 @@ page_head('Notifications', 'public');
                 var id = it.getAttribute('data-id');
                 from = it.querySelector('.nf-hit');
                 document.getElementById('fs-t').textContent = it.getAttribute('data-t');
-                document.getElementById('fs-b').textContent = it.getAttribute('data-k') + ' \u00B7 ' + it.getAttribute('data-w');
+                document.getElementById('fs-b').textContent = it.getAttribute('data-k') + ' \u00B7 ' + it.querySelector('.nf-ago').textContent;
                 document.getElementById('nf-body').textContent = it.querySelector('.nf-x').textContent;
                 if (R.indexOf(id) < 0) {
                     R.push(id);
@@ -208,7 +223,9 @@ page_head('Notifications', 'public');
                     a.focus()
                 }
             });
-            sync()
+            sync();
+            tick();
+            setInterval(tick, 30000)
         })();
     </script>
 <?php endif; ?>
